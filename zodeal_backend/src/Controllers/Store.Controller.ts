@@ -75,7 +75,8 @@ const updateStoreByVendorController = async (req: Request, res: Response) => {
 const getListOfStoresController = async (req: Request, res: Response) => {
   try {
     const pinCode = req.query.pinCode as string | undefined;
-    const result = await getListOfStoresService(pinCode);
+    const withOffers = String(req.query.withOffers || "") === "true";
+    const result = await getListOfStoresService(pinCode, withOffers);
     return handleSuccessResponse(
       { statusCode: successCode, result },
       res,

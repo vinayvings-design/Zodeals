@@ -12,6 +12,7 @@ import {
 } from "../Queries/Store.Query.js";
 import { findLocationQuery } from "../Queries/Location.Query.js";
 import { VendorModel } from "../Models/Vendor/Vendor.Model.js";
+import { CouponModel } from "../Models/Coupon/Coupon.Model.js";
 async function generateQRCode(text: string): Promise<string> {
   try {
     const url = await QRCode.toDataURL(text);
@@ -166,9 +167,15 @@ const updateStoreByVendorService = async (
     throw error;
   }
 };
-const getListOfStoresService = async (pinCode?: string) => {
+const getListOfStoresService = async (pinCode?: string, withOffers = false) => {
   try {
-    const allStores = await getListOfStoresQuery({});
+    let allStores = await getListOfStoresQuery({});
+    if (withOffers) {
+      // Only stores that have published (live) coupons or deals.
+      const ids = (await CouponModel.distinct("storeId", { paid: true })).map((id: any) => String(id));
+      const withLive = new Set(ids);
+      allStores = allStores.filter((store) => withLive.has(String(store._id)));
+    }
     if (!pinCode) {
       return {
         matchedStores: [] as IStoreDocument[],

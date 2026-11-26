@@ -127,8 +127,9 @@ const FeaturedStores = () => {
     const fetchStores = async () => {
       setLoading(true);
       try {
-        let url = `${hosturl}/stores`;
-        if (pincode && pincode !== 'null' && pincode.trim() !== '') url += `?pinCode=${pincode.trim()}`;
+        // Top Stores lists only stores that have live coupons or deals.
+        let url = `${hosturl}/stores?withOffers=true`;
+        if (pincode && pincode !== 'null' && pincode.trim() !== '') url += `&pinCode=${pincode.trim()}`;
         const r = await axios.get(url);
         if (r.data?.statusCode === 200 && r.data?.result) {
           const { matchedStores, panIndiaStores } = r.data.result;
@@ -148,7 +149,9 @@ const FeaturedStores = () => {
             setDealCounts(counts);
             setUseDummy(false);
           } else {
-            setUseDummy(true);
+            // The server answered but no store has live offers yet: show nothing (no sample stores).
+            setStoreLogos([]);
+            setUseDummy(false);
           }
         } else {
           setUseDummy(true);
@@ -160,6 +163,7 @@ const FeaturedStores = () => {
   }, [pincode]);
 
   const displayStores = useDummy ? DUMMY_STORES : storeLogos;
+  if (!loading && !useDummy && storeLogos.length === 0) return null;
 
   return (
     <Box sx={{ backgroundColor: '#F5F7FA', pt: 5, pb: 0 }}>
