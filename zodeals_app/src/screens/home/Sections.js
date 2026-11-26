@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { C, F, GRAD, shadow } from '../../theme';
 import { useApp } from '../../context/AppContext';
 import {
-  getStores, getStoreDealCount, getDeals, getProducts, viewProduct, getCategories, getCategoryCoupons,
+  getStores, uniq, getStoreDealCount, getDeals, getProducts, viewProduct, getCategories, getCategoryCoupons,
   getLatestDeals, getHomeCoupons, imgUrl,
 } from '../../api';
 import { PARTNER_URL } from '../../config';
@@ -32,7 +32,7 @@ const hList = { paddingHorizontal: 16, gap: 12, alignItems: 'stretch' };
 export function FeaturedStores() {
   const nav = useNavigation(); const { pinCode } = useApp();
   const [stores, loading] = useLoad(async () => {
-    const { matched, panIndia } = await getStores(pinCode);
+    const { matched, panIndia } = await getStores(pinCode, true);
     const list = matched.length ? matched : panIndia;
     const counts = {};
     await Promise.allSettled(list.slice(0, 20).map(async (st) => { try { const c = await getStoreDealCount(st._id); if (c !== undefined) counts[st._id] = c; } catch {} }));
@@ -64,12 +64,12 @@ function CouponRow({ title, sub, data, loading, onMore }) {
 
 export function TopDeals() {
   const nav = useNavigation(); const { pinCode } = useApp();
-  const [d, l] = useLoad(async () => { const r = await getDeals({ pinCode }); return [...r.matched, ...r.panIndia]; }, [pinCode]);
+  const [d, l] = useLoad(async () => { const r = await getDeals({ pinCode }); return uniq([...r.matched, ...r.panIndia]); }, [pinCode]);
   return <CouponRow title="Top Deals" sub="Best offers right now" data={(d || []).slice(0, 12)} loading={l} onMore={() => nav.navigate('Tabs', { screen: 'AllDeals' })} />;
 }
 export function GrabDeals() {
   const nav = useNavigation(); const { pinCode } = useApp();
-  const [d, l] = useLoad(async () => { const r = await getDeals({ pinCode }); return [...r.matched, ...r.panIndia]; }, [pinCode]);
+  const [d, l] = useLoad(async () => { const r = await getDeals({ pinCode }); return uniq([...r.matched, ...r.panIndia]); }, [pinCode]);
   const rest = (d || []).slice(12, 30);
   return <CouponRow title="Grab the Deals" sub="Limited-time picks" data={rest.length ? rest : (d || []).slice(0, 12).reverse()} loading={l}
     onMore={() => nav.navigate('Tabs', { screen: 'AllDeals' })} />;

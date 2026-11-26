@@ -27,7 +27,7 @@ export async function getDeals({ pinCode, storeId, type } = {}) {
   return { matched: arr(data.result.matchedDeals), panIndia: arr(data.result.panIndiaDeals) };
 }
 // The API can list the same offer in both the matched and pan-India lists: keep each once.
-const uniq = (list) => { const seen = new Set(); return list.filter((x) => { const id = x && x._id; if (!id) return true; if (seen.has(id)) return false; seen.add(id); return true; }); };
+export const uniq = (list) => { const seen = new Set(); return list.filter((x) => { const id = x && x._id; if (!id) return true; if (seen.has(id)) return false; seen.add(id); return true; }); };
 export async function getLatestDeals(pinCode) {
   const { data } = await http.get('/home/last/deals', { params: pin(pinCode) ? { pinCode: pin(pinCode) } : {} });
   if (!data?.result) throw new Error(data?.displayMessage || 'Failed to load deals');
@@ -49,8 +49,9 @@ export async function getProducts() {
 export const viewProduct = (id) => http.get(`/product/${id}`).catch(() => {});
 
 /* ---- stores / categories ---- */
-export async function getStores(pinCode) {
-  const { data } = await http.get('/stores', { params: { pinCode: pin(pinCode) } });
+// withOffers: only stores that have live coupons or deals (used by the home screen).
+export async function getStores(pinCode, withOffers = false) {
+  const { data } = await http.get('/stores', { params: { pinCode: pin(pinCode), ...(withOffers ? { withOffers: true } : {}) } });
   return { matched: arr(data?.result?.matchedStores), panIndia: arr(data?.result?.panIndiaStores) };
 }
 export async function getStoresByPin(pinCode) {

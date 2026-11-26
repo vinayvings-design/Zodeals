@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { C, F } from '../theme';
 import { useApp } from '../context/AppContext';
-import { getStores, getStoresByPin, getCategories, getCategoryCoupons, getDeals, getProducts, imgUrl, errMsg } from '../api';
+import { getStores, uniq, getStoresByPin, getCategories, getCategoryCoupons, getDeals, getProducts, imgUrl, errMsg } from '../api';
 import { Loader, Empty, GradButton } from '../components/ui';
 import StoreTile from '../components/StoreTile';
 import CouponGrid from '../components/CouponGrid';
@@ -66,7 +66,7 @@ export function AllDealsScreen() {
   const [deals, setDeals] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const load = useCallback(async () => {
     setLoading(true); setError('');
-    try { const r = await getDeals({ pinCode }); setDeals([...r.matched, ...r.panIndia]); } catch (e) { setDeals([]); setError(errMsg(e, 'Failed to fetch deals')); } finally { setLoading(false); }
+    try { const r = await getDeals({ pinCode }); setDeals(uniq([...r.matched, ...r.panIndia])); } catch (e) { setDeals([]); setError(errMsg(e, 'Failed to fetch deals')); } finally { setLoading(false); }
   }, [pinCode]);
   useEffect(() => { load(); }, [load]);
   return (
