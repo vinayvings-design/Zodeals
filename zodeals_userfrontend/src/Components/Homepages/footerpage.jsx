@@ -202,9 +202,16 @@ export default function Footer() {
             <Typography fontSize={12} color="#4B5563" fontFamily="Inter, sans-serif">
               © 2025 ZoDeals.in — All Rights Reserved
             </Typography>
-            <Typography fontSize={12} color="#4B5563" fontFamily="Inter, sans-serif"
-              sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              Built with <Heart size={12} color="#3B84ED" fill="#3B84ED" /> by Vinay Kulkarni
+            <Typography fontSize={14} color="#E5E7EB" fontFamily="Inter, sans-serif" fontWeight={600}
+              sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+              Built with <Heart size={15} color="#3B84ED" fill="#3B84ED" /> by{" "}
+              <Box component="span" sx={{
+                fontWeight: 800, fontSize: 16, letterSpacing: 0.2,
+                background: "linear-gradient(90deg, #FFFFFF, #7DB2FF)",
+                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+              }}>
+                Vinay Kulkarni
+              </Box>
             </Typography>
           </Box>
         </Container>
