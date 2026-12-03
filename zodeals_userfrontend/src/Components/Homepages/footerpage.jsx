@@ -207,8 +207,7 @@ export default function Footer() {
               Built with <Heart size={15} color="#3B84ED" fill="#3B84ED" /> by{" "}
               <Box component="span" sx={{
                 fontWeight: 800, fontSize: 16, letterSpacing: 0.2,
-                background: "linear-gradient(90deg, #FFFFFF, #7DB2FF)",
-                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+                color: "#FFFFFF",
               }}>
                 Vinay Kulkarni
               </Box>
